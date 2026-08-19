@@ -33,16 +33,34 @@ export async function mentionRoutes(
                 properties: {
                   external_id: { type: "string", minLength: 1 },
                   source: { type: "string", minLength: 1 },
-                  title: { type: ["string", "null"] },
+                  title: {
+  anyOf: [
+    { type: "string" },
+    { type: "null" },
+  ],
+},
                   content: { type: "string", minLength: 1 },
                   url: { type: "string", minLength: 1 },
-                  author: { type: ["string", "null"] },
+                  author: {
+  anyOf: [
+    { type: "string" },
+    { type: "null" },
+  ],
+},
                   published_at: {
-                    type: ["string", "number", "null"],
-                  },
+  anyOf: [
+    { type: "string" },
+    { type: "number" },
+    { type: "null" },
+  ],
+},
                   engagement: {
-                    type: ["string", "number", "null"],
-                  },
+  anyOf: [
+    { type: "string" },
+    { type: "number" },
+    { type: "null" },
+  ],
+},
                 },
               },
             },
