@@ -1,18 +1,51 @@
 import type { FastifyInstance } from "fastify";
 import type { RawMention } from "../mentions/normalize.js";
-import { getMentions, ingestMentions } from "../mentions/service.js";
+import { getMentionStatistics, getMentions, ingestMentions } from "../mentions/service.js";
 
 type BulkIngestBody = {
   mentions: RawMention[];
 };
 type ListMentionsQuery = {
-  limit?: number;
-  offset?: number;
+    q?: string;
+    source?: string;
+    from?: string;
+    to?: string;
+    limit?: number;
+    offset?: number;
 };
 
 export async function mentionRoutes(
   app: FastifyInstance,
 ): Promise<void> {
+
+    app.get<{
+  Querystring: {
+    group_by?: "source" | "day";
+  };
+}>(
+  "/mentions/stats",
+  {
+    schema: {
+      querystring: {
+        type: "object",
+        additionalProperties: false,
+        required: ["group_by"],
+        properties: {
+          group_by: {
+            type: "string",
+            enum: ["source", "day"],
+          },
+        },
+      },
+    },
+  },
+  async (request, reply) => {
+    const result = await getMentionStatistics(request.query.group_by!);
+
+    return reply.code(200).send(result);
+  },
+);
+
     app.get<{ Querystring: ListMentionsQuery }>(
   "/mentions",
   {
@@ -21,7 +54,23 @@ export async function mentionRoutes(
         type: "object",
         additionalProperties: false,
         properties: {
-          limit: {
+            q: {
+            type: "string",
+            minLength: 1,
+          },
+            source: {
+            type: "string",
+            minLength: 1,
+          },
+            from: {
+            type: "string",
+            format: "date",
+          },
+            to: {
+            type: "string",
+            format: "date",
+          },
+            limit: {
             type: "integer",
             minimum: 1,
             maximum: 100,
@@ -40,14 +89,19 @@ export async function mentionRoutes(
     const limit = request.query.limit ?? 20;
     const offset = request.query.offset ?? 0;
 
-    const result = await getMentions(limit, offset);
+    const result = await getMentions(limit, offset, {
+      q: request.query.q,
+      source: request.query.source,
+      from: request.query.from,
+      to: request.query.to,
+    });
 
     return reply.code(200).send(result);
   },
 );
 
   app.post<{ Body: BulkIngestBody }>(
-    "/mentions/bulk",
+    "/internal/mentions/bulk",
     {
       schema: {
         body: {

@@ -3,14 +3,14 @@ import { test } from "node:test";
 
 import { buildApp } from "../../src/server.js";
 
-test("POST /mentions/bulk accepts a valid mention", async () => {
+test("POST /internal/mentions/bulk accepts a valid mention", async () => {
   const app = await buildApp();
 
   const suffix = Date.now();
 
   const response = await app.inject({
     method: "POST",
-    url: "/mentions/bulk",
+    url: "/internal/mentions/bulk",
     payload: {
       mentions: [
         {
@@ -40,12 +40,12 @@ test("POST /mentions/bulk accepts a valid mention", async () => {
   await app.close();
 });
 
-test("POST /mentions/bulk rejects a mention without content", async () => {
+test("POST /internal/mentions/bulk rejects a mention without content", async () => {
   const app = await buildApp();
 
   const response = await app.inject({
     method: "POST",
-    url: "/mentions/bulk",
+    url: "/internal/mentions/bulk",
     payload: {
       mentions: [
         {
@@ -66,12 +66,12 @@ test("POST /mentions/bulk rejects a mention without content", async () => {
   await app.close();
 });
 
-test("POST /mentions/bulk rejects an empty mentions array", async () => {
+test("POST /internal/mentions/bulk rejects an empty mentions array", async () => {
   const app = await buildApp();
 
   const response = await app.inject({
     method: "POST",
-    url: "/mentions/bulk",
+    url: "/internal/mentions/bulk",
     payload: {
       mentions: [],
     },
@@ -82,11 +82,11 @@ test("POST /mentions/bulk rejects an empty mentions array", async () => {
   await app.close();
 });
 
-test("POST /mentions/bulk returns standardized validation error", async () => { 
+test("POST /internal/mentions/bulk returns standardized validation error", async () => { 
     const app = await buildApp(); 
     const response = await app.inject({ 
         method: "POST", 
-        url: "/mentions/bulk", 
+        url: "/internal/mentions/bulk", 
         payload: { mentions: [ { external_id: "validation-test-001", 
             source: "Example Source", 
             title: "Missing content", 
@@ -187,6 +187,65 @@ test("GET /mentions rejects invalid pagination", async () => {
       message: "Request validation failed",
     },
   });
+
+  await app.close();
+});
+
+test("GET /mentions/stats?group_by=source returns source statistics", async () => {
+  const app = await buildApp();
+
+  const response = await app.inject({
+    method: "GET",
+    url: "/mentions/stats?group_by=source",
+  });
+
+  assert.equal(response.statusCode, 200);
+
+  const body = response.json();
+
+  assert.equal(body.group_by, "source");
+  assert.ok(Array.isArray(body.data));
+
+  for (const row of body.data) {
+    assert.equal(typeof row.group, "string");
+    assert.equal(typeof row.count, "number");
+  }
+
+  await app.close();
+});
+
+test("GET /mentions/stats?group_by=day returns daily statistics", async () => {
+  const app = await buildApp();
+
+  const response = await app.inject({
+    method: "GET",
+    url: "/mentions/stats?group_by=day",
+  });
+
+  assert.equal(response.statusCode, 200);
+
+  const body = response.json();
+
+  assert.equal(body.group_by, "day");
+  assert.ok(Array.isArray(body.data));
+
+  for (const row of body.data) {
+    assert.match(row.group, /^\d{4}-\d{2}-\d{2}$/);
+    assert.equal(typeof row.count, "number");
+  }
+
+  await app.close();
+});
+
+test("GET /mentions/stats rejects an invalid group_by", async () => {
+  const app = await buildApp();
+
+  const response = await app.inject({
+    method: "GET",
+    url: "/mentions/stats?group_by=invalid",
+  });
+
+  assert.equal(response.statusCode, 400);
 
   await app.close();
 });

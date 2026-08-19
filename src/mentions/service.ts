@@ -3,7 +3,8 @@ import {
   MentionNormalizationError,
   normalizeMention,
 } from "./normalize.js";
-import { insertMention, listMentions } from "./repository.js";
+import { getMentionStats, insertMention, listMentions } from "./repository.js";
+
 
 export type BulkIngestResult = {
   received: number;
@@ -64,8 +65,14 @@ export type ListMentionsResult = {
 export async function getMentions(
   limit: number,
   offset: number,
+  filters: {
+    q?: string;
+    source?: string;
+    from?: string;
+    to?: string;
+  } = {},
 ): Promise<ListMentionsResult> {
-  const result = await listMentions(limit, offset);
+  const result = await listMentions(limit, offset, filters);
 
   return {
     data: result.rows,
@@ -74,5 +81,24 @@ export async function getMentions(
       offset,
       total: result.total,
     },
+  };
+}
+
+export type MentionStatsResult = {
+  group_by: "source" | "day";
+  data: {
+    group: string;
+    count: number;
+  }[];
+};
+
+export async function getMentionStatistics(
+  groupBy: "source" | "day",
+): Promise<MentionStatsResult> {
+  const data = await getMentionStats(groupBy);
+
+  return {
+    group_by: groupBy,
+    data,
   };
 }
