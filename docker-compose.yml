@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: media-monitoring-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: media_monitoring
+      POSTGRES_USER: media_user
+      POSTGRES_PASSWORD: media_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
