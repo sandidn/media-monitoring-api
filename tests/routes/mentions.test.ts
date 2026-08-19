@@ -80,3 +80,5 @@ test("POST /mentions/bulk rejects an empty mentions array", async () => {
 
   await app.close();
 });
+
+test("POST /mentions/bulk returns standardized validation error", async () => { const app = await buildApp(); const response = await app.inject({ method: "POST", url: "/mentions/bulk", payload: { mentions: [ { external_id: "validation-test-001", source: "Example Source", title: "Missing content", url: "https://example.com/validation-test-001", author: "Tester", published_at: "2026-08-19T10:00:00Z", engagement: 100, }, ], }, }); assert.equal(response.statusCode, 400); assert.deepEqual(response.json(), { error: { code: "VALIDATION_ERROR", message: "Request validation failed", }, }); await app.close(); });

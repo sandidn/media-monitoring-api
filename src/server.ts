@@ -1,4 +1,4 @@
-import Fastify from "fastify";
+import Fastify, { type FastifyError } from "fastify";
 import { pool } from "./db.js";
 import { mentionRoutes } from "./routes/mentions.js";
 
@@ -6,6 +6,24 @@ export async function buildApp() {
   const app = Fastify({
     logger: true,
   });
+
+  app.setErrorHandler((error: FastifyError, request, reply) => {
+     if (error.validation) {
+         return reply.code(400).send({
+             error: {
+                 code: "VALIDATION_ERROR",
+                  message: "Request validation failed",
+                 },
+                 });
+                 }
+                  request.log.error(error);
+                   return reply.code(500).send({
+                     error: {
+                         code: "INTERNAL_SERVER_ERROR",
+                          message: "Internal server error", 
+                        }, 
+                    }); 
+                });
 
   app.get("/health", async () => {
     return {
