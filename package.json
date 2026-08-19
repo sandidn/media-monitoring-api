@@ -4,9 +4,9 @@
   "type": "module",
   "main": "index.js",
   "scripts": {
-    "dev": "tsx watch src/server.ts",
+    "dev": "tsx watch src/start.ts",
   "build": "tsc",
-  "start": "node dist/server.js",
+  "start": "node dist/start.js",
    "test": "node --import tsx --test tests/**/*.test.ts"
   },
   "keywords": [],
