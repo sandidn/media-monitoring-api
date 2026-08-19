@@ -1,5 +1,6 @@
 import Fastify from "fastify"; //mengambil framework Fastify yang tadi kita install.
 import { pool } from "./db.js";
+import { mentionRoutes } from "./routes/mentions.js";
 
 const app = Fastify({
   logger: true,//erarti Fastify akan memberikan log ketika server menerima request atau terjadi error. Ini berguna ketika development.
@@ -21,6 +22,8 @@ app.get("/health/db", async () => {
     database: result.rows[0].ok === 1 ? "connected" : "error",
   };
 });
+
+await mentionRoutes(app);
 
 //koneksi server
 const start = async () => {
