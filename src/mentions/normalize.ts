@@ -20,6 +20,13 @@ export type NormalizedMention = {
   engagement: number;
 };
 
+export class MentionNormalizationError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "MentionNormalizationError";
+  }
+}
+
 function normalizeSource(source: string): string {
   return source.trim().toLowerCase();
 }
@@ -56,7 +63,7 @@ function normalizeEngagement(
 
   if (typeof engagement === "number") {
     if (!Number.isInteger(engagement) || engagement < 0) {
-      throw new Error("Invalid engagement");
+      throw new MentionNormalizationError("Invalid engagement");
     }
 
     return engagement;
@@ -65,7 +72,7 @@ function normalizeEngagement(
   const normalized = engagement.replace(/,/g, "").trim();
 
   if (!/^\d+$/.test(normalized)) {
-    throw new Error(`Invalid engagement: ${engagement}`);
+    throw new MentionNormalizationError(`Invalid engagement: ${engagement}`);
   }
 
   return Number(normalized);
@@ -82,7 +89,7 @@ function normalizePublishedAt(
     const date = new Date(publishedAt * 1000);
 
     if (Number.isNaN(date.getTime())) {
-      throw new Error(`Invalid published_at: ${publishedAt}`);
+      throw new MentionNormalizationError(`Invalid published_at: ${publishedAt}`);
     }
 
     return date;
@@ -104,7 +111,7 @@ function normalizePublishedAt(
     );
 
     if (Number.isNaN(date.getTime())) {
-      throw new Error(`Invalid published_at: ${publishedAt}`);
+      throw new MentionNormalizationError(`Invalid published_at: ${publishedAt}`);
     }
 
     return date;
@@ -113,7 +120,7 @@ function normalizePublishedAt(
   const date = new Date(value);
 
   if (Number.isNaN(date.getTime())) {
-    throw new Error(`Invalid published_at: ${publishedAt}`);
+    throw new MentionNormalizationError(`Invalid published_at: ${publishedAt}`);
   }
 
   return date;

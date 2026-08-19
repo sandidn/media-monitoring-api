@@ -1,5 +1,8 @@
 import type { RawMention } from "./normalize.js";
-import { normalizeMention } from "./normalize.js";
+import {
+  MentionNormalizationError,
+  normalizeMention,
+} from "./normalize.js";
 import { insertMention } from "./repository.js";
 
 export type BulkIngestResult = {
@@ -22,7 +25,6 @@ export async function ingestMentions(
   for (const rawMention of mentions) {
     try {
       const normalized = normalizeMention(rawMention);
-
       const inserted = await insertMention(normalized);
 
       if (inserted) {
@@ -30,8 +32,20 @@ export async function ingestMentions(
       } else {
         result.duplicates += 1;
       }
-    } catch {
-      result.failed += 1;
+    } catch (error) {
+      if (error instanceof MentionNormalizationError) {
+        result.failed += 1;
+
+        console.error("Failed to normalize mention", {
+          external_id: rawMention.external_id,
+          source: rawMention.source,
+          error: error.message,
+        });
+
+        continue;
+      }
+
+      throw error;
     }
   }
 
