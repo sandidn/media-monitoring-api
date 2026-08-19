@@ -4,11 +4,13 @@
     "target": "ES2022", //Memberitahu TypeScript bahwa JavaScript hasil compile menargetkan kemampuan modern yang tersedia di Node.js kita.
     "module": "NodeNext",//Memberitahu TypeScript bahwa project kita menggunakan sistem module Node.js modern.
     "moduleResolution": "NodeNext",//Memberitahu TypeScript bagaimana mencari/import module sesuai aturan Node.js.
-    "rootDir": "./src",//letak sourcecode
+    "rootDir": ".",//letak sourcecode
     "outDir": "./dist",//hasil compile 
     "strict": true,//TypeScript akan melakukan pengecekan tipe dengan ketat sehingga banyak kesalahan bisa ditemukan sebelum aplikasi dijalankan.
     "esModuleInterop": true,//Membuat penggunaan beberapa package JavaScript dari TypeScript lebih nyaman.
-    "skipLibCheck": true//Mengurangi pengecekan terhadap type definition dari dependency eksternal sehingga proses compile lebih ringan.
+    "skipLibCheck": true,//Mengurangi pengecekan terhadap type definition dari dependency eksternal sehingga proses compile lebih ringan.
+    "types": ["node"]
   },
-  "include": ["src"]//TypeScript hanya memproses source code kita yang berada di src.
+    "include": ["src/**/*.ts", "tests/**/*.ts"],
+    "exclude": ["node_modules", "dist"]
 }
