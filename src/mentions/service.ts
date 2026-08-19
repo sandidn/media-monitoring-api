@@ -1,9 +1,9 @@
-import type { RawMention } from "./normalize.js";
+import type { NormalizedMention, RawMention } from "./normalize.js";
 import {
   MentionNormalizationError,
   normalizeMention,
 } from "./normalize.js";
-import { insertMention } from "./repository.js";
+import { insertMention, listMentions } from "./repository.js";
 
 export type BulkIngestResult = {
   received: number;
@@ -50,4 +50,29 @@ export async function ingestMentions(
   }
 
   return result;
+}
+
+export type ListMentionsResult = {
+  data: NormalizedMention[];
+  pagination: {
+    limit: number;
+    offset: number;
+    total: number;
+  };
+};
+
+export async function getMentions(
+  limit: number,
+  offset: number,
+): Promise<ListMentionsResult> {
+  const result = await listMentions(limit, offset);
+
+  return {
+    data: result.rows,
+    pagination: {
+      limit,
+      offset,
+      total: result.total,
+    },
+  };
 }

@@ -128,3 +128,65 @@ test("GET /health/db returns database connection status", async () => {
     
     await app.close(); 
 });
+
+test("GET /mentions returns paginated mentions", async () => {
+  const app = await buildApp();
+
+  const response = await app.inject({
+    method: "GET",
+    url: "/mentions?limit=10&offset=0",
+  });
+
+  assert.equal(response.statusCode, 200);
+
+  const body = response.json();
+
+  assert.ok(Array.isArray(body.data));
+  assert.deepEqual(body.pagination, {
+    limit: 10,
+    offset: 0,
+    total: body.pagination.total,
+  });
+
+  await app.close();
+});
+
+test("GET /mentions uses default pagination", async () => {
+  const app = await buildApp();
+
+  const response = await app.inject({
+    method: "GET",
+    url: "/mentions",
+  });
+
+  assert.equal(response.statusCode, 200);
+
+  const body = response.json();
+
+  assert.ok(Array.isArray(body.data));
+  assert.equal(body.pagination.limit, 20);
+  assert.equal(body.pagination.offset, 0);
+  assert.equal(typeof body.pagination.total, "number");
+
+  await app.close();
+});
+
+test("GET /mentions rejects invalid pagination", async () => {
+  const app = await buildApp();
+
+  const response = await app.inject({
+    method: "GET",
+    url: "/mentions?limit=0",
+  });
+
+  assert.equal(response.statusCode, 400);
+
+  assert.deepEqual(response.json(), {
+    error: {
+      code: "VALIDATION_ERROR",
+      message: "Request validation failed",
+    },
+  });
+
+  await app.close();
+});
