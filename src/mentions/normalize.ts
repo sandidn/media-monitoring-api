@@ -89,7 +89,9 @@ function normalizePublishedAt(
     const date = new Date(publishedAt * 1000);
 
     if (Number.isNaN(date.getTime())) {
-      throw new MentionNormalizationError(`Invalid published_at: ${publishedAt}`);
+      throw new MentionNormalizationError(
+        `Invalid published_at: ${publishedAt}`,
+      );
     }
 
     return date;
@@ -99,6 +101,20 @@ function normalizePublishedAt(
 
   if (value === "") {
     return null;
+  }
+
+  // Support Unix timestamp supplied as a string.
+  if (/^\d+$/.test(value)) {
+    const timestamp = Number(value);
+    const date = new Date(timestamp * 1000);
+
+    if (Number.isNaN(date.getTime())) {
+      throw new MentionNormalizationError(
+        `Invalid published_at: ${publishedAt}`,
+      );
+    }
+
+    return date;
   }
 
   const dateOnlyMatch = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(value);
@@ -111,7 +127,9 @@ function normalizePublishedAt(
     );
 
     if (Number.isNaN(date.getTime())) {
-      throw new MentionNormalizationError(`Invalid published_at: ${publishedAt}`);
+      throw new MentionNormalizationError(
+        `Invalid published_at: ${publishedAt}`,
+      );
     }
 
     return date;
@@ -120,7 +138,9 @@ function normalizePublishedAt(
   const date = new Date(value);
 
   if (Number.isNaN(date.getTime())) {
-    throw new MentionNormalizationError(`Invalid published_at: ${publishedAt}`);
+    throw new MentionNormalizationError(
+      `Invalid published_at: ${publishedAt}`,
+    );
   }
 
   return date;
