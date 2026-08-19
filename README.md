@@ -35,7 +35,7 @@ No ORM is used. The database schema is defined explicitly in SQL migrations.
 ### 1. Clone the repository
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/sandidn/media-monitoring-api.git
 cd media-monitoring-api
 ```
 
