@@ -28,6 +28,7 @@ test("POST /mentions/bulk accepts a valid mention", async () => {
   });
 
   assert.equal(response.statusCode, 200);
+  assert.ok(response.headers["x-request-id"]);
 
   assert.deepEqual(response.json(), {
     received: 1,

@@ -6,6 +6,10 @@ export async function buildApp() {
     const app = Fastify({ 
         logger: true, 
     }); 
+
+    app.addHook("onSend", async (request, reply) => {
+  reply.header("x-request-id", request.id);
+});
     
     app.setErrorHandler((error: FastifyError, request, reply) => { 
         if (error.validation) { 
